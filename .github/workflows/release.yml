@@ -81,3 +81,5 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: true
+          # Tags with a hyphen (v0.1.0-rc1) are release candidates.
+          prerelease: ${{ contains(github.ref_name, '-') }}
