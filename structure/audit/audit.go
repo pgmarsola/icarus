@@ -217,8 +217,13 @@ func Verify(recordJSON, signature, encryptedReport []byte) (*Record, error) {
 type Entry struct {
 	BlockHeight int64
 	TxID        string
-	Record      *Record // nil when Err != nil
+	Record      *Record // verified record; nil when Err != nil
 	Err         error   // non-nil when the record failed verification
+
+	// Claimed is the record as stored, decoded WITHOUT trusting it. It is set
+	// only when verification failed, so an investigator can see what a
+	// tampered or forged entry claimed. Never treat it as evidence.
+	Claimed *Record
 }
 
 // Valid reports whether the entry passed verification.
@@ -246,6 +251,12 @@ func Entries(chain *core.Blockchain) []Entry {
 				entry.Err = errors.New("audit: transaction ID does not match its content")
 			} else {
 				entry.Record, entry.Err = Verify(tx.AuditRecord, tx.AuditSignature, tx.EncryptedReport)
+			}
+			if entry.Err != nil {
+				var claimed Record
+				if json.Unmarshal(tx.AuditRecord, &claimed) == nil {
+					entry.Claimed = &claimed
+				}
 			}
 			out = append(out, entry)
 		}

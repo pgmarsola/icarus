@@ -27,7 +27,9 @@ sistemas de terceiros sem autorização é crime em praticamente todas as jurisd
   técnicas, resultado (`completed` ou `blocked`), versão da ferramenta e o hash do
   relatório. Execuções **recusadas** pela política também são registradas. O registro
   nunca contém tokens, senhas nem caminhos de arquivos. Adulterar qualquer campo, ou
-  trocar o relatório associado, invalida a assinatura (`audit.Entries` mostra isso).
+  trocar o relatório associado, invalida a assinatura. A aba **Auditoria** da GUI
+  (e `audit.Entries`) lista os registros, reverifica cada um e marca os adulterados
+  como inválidos.
   Como a chain é local, o registro é evidência para o operador e para quem audita a
   máquina; não é um serviço central.
 

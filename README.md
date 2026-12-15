@@ -85,6 +85,12 @@ Os alvos ficam em `lab_targets.json`, criado vazio (`[]`) na primeira execução
 
 Mesmo quando autorizado, o Icarus limita a 60 requisições por execução, espaça as requisições a hosts externos, não segue redirecionamentos e se identifica com o User-Agent `Icarus-Simulator`.
 
+### 4. Auditoria
+
+Toda execução, inclusive as **recusadas** pela política de segurança, grava na chain um registro **legível e assinado**: quem executou, perfil, tipo e host do alvo (nunca caminho, credenciais ou token), como foi autorizado, resultado e hash do relatório.
+
+Abra a aba **Auditoria** da janela para vê-los. Cada registro é verificado de novo ao ser listado, e um registro adulterado aparece como **[INVÁLIDO]**, com os dados marcados como não confiáveis. Com a chain em execução, o registro aparece depois de alguns blocos de confirmação.
+
 ### Onde ficam os dados
 
 | O quê | Onde |

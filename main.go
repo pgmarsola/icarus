@@ -179,7 +179,18 @@ func main() {
 
 	scroll := container.NewVScroll(content)
 
-	w.SetContent(scroll)
+	// Two tabs: the lab (everything above) and the audit trail of its runs.
+	auditContent, refreshAudit := buildAuditTab()
+	labTab := container.NewTabItem("Laboratório", scroll)
+	auditTab := container.NewTabItem("Auditoria", auditContent)
+	tabs := container.NewAppTabs(labTab, auditTab)
+	tabs.OnSelected = func(selected *container.TabItem) {
+		if selected == auditTab {
+			refreshAudit()
+		}
+	}
+
+	w.SetContent(tabs)
 
 	go func() {
 		for url := range rpcURLChan {
