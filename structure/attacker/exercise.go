@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"icarus/structure/audit"
 	core "icarus/structure/core"
 	"icarus/structure/scenario"
 	"icarus/structure/utils"
@@ -51,7 +52,21 @@ func (a *Attacker) RunExercise(chain *core.Blockchain, minerWallet *utils.Generi
 		return steps, reportPath, fmt.Errorf("attacker: failed to encrypt report: %w", err)
 	}
 
-	tx := core.NewAttackReportTransaction(a.Address, encrypted.Nonce, encrypted.Ciphertext)
+	// Audit trail: a signed, plaintext record of who ran what against which
+	// target and how it was authorized. It is written even when the safety
+	// policy blocked the run, so refused attempts leave a trace too. If it
+	// cannot be produced the run is not recorded at all: an unaudited report
+	// must never reach the chain.
+	record, err := audit.NewRecord(a.Wallet, a.Name, target, steps, encrypted.Ciphertext)
+	if err != nil {
+		return steps, reportPath, fmt.Errorf("attacker: failed to build audit record: %w", err)
+	}
+	recordJSON, signature, err := audit.Sign(a.Wallet, record)
+	if err != nil {
+		return steps, reportPath, fmt.Errorf("attacker: failed to sign audit record: %w", err)
+	}
+
+	tx := core.NewAuditedAttackReportTransaction(a.Address, encrypted.Nonce, encrypted.Ciphertext, recordJSON, signature)
 
 	if err := chain.AddBlock([]*core.Transaction{tx}, minerWallet); err != nil {
 		return steps, reportPath, fmt.Errorf("attacker: failed to record report on chain: %w", err)

@@ -26,6 +26,15 @@ type Transaction struct {
 	AttackerAddress string
 	ReportNonce     []byte
 	EncryptedReport []byte
+
+	// Audit trail: a plaintext, signed record of *who ran what against which
+	// target and how it was authorized* (see icarus/structure/audit). Unlike
+	// the report, it is deliberately readable so it can be reviewed without
+	// any key. AuditRecord is the exact JSON bytes that were signed, and
+	// AuditSignature is the attacker identity's signature over them. core
+	// only stores these bytes; it never interprets them.
+	AuditRecord    []byte
+	AuditSignature []byte
 }
 
 func (tx *Transaction) SetId() {
@@ -136,6 +145,23 @@ func NewAttackReportTransaction(attackerAddress string, nonce, ciphertext []byte
 		AttackerAddress: attackerAddress,
 		ReportNonce:     nonce,
 		EncryptedReport: ciphertext,
+	}
+	tx.SetId()
+	return &tx
+}
+
+// NewAuditedAttackReportTransaction is NewAttackReportTransaction plus a
+// signed audit record. Both travel in the same transaction, so one
+// transaction ID (and one Merkle leaf) commits to the encrypted report and
+// to the audit record that describes it.
+func NewAuditedAttackReportTransaction(attackerAddress string, nonce, ciphertext, auditRecord, auditSignature []byte) *Transaction {
+	tx := Transaction{
+		ID:              nil,
+		AttackerAddress: attackerAddress,
+		ReportNonce:     nonce,
+		EncryptedReport: ciphertext,
+		AuditRecord:     auditRecord,
+		AuditSignature:  auditSignature,
 	}
 	tx.SetId()
 	return &tx

@@ -13,6 +13,24 @@ import (
 // client is the only HTTP client scenarios use: short timeout, no redirects.
 var client = guard.NewHTTPClient()
 
+// BlockedPrefix starts the Detail of every step of a run the safety policy
+// refused before sending any request.
+const BlockedPrefix = "execução bloqueada pela política de segurança: "
+
+// WasBlocked reports whether steps come from a run the safety policy refused
+// (every step carries BlockedPrefix). An empty slice is not "blocked".
+func WasBlocked(steps []StepResult) bool {
+	if len(steps) == 0 {
+		return false
+	}
+	for _, s := range steps {
+		if !strings.HasPrefix(s.Detail, BlockedPrefix) {
+			return false
+		}
+	}
+	return true
+}
+
 // endpoints returns every URL this Target would send requests to.
 func (t Target) endpoints() []string {
 	var out []string

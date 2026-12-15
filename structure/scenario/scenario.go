@@ -456,7 +456,7 @@ func Run(techniqueIDs []string, target Target, onStep func(StepResult)) []StepRe
 			emit(StepResult{
 				TechniqueID: id,
 				Success:     false,
-				Detail:      "execução bloqueada pela política de segurança: " + err.Error(),
+				Detail:      BlockedPrefix + err.Error(),
 				StartedAt:   time.Now(),
 				FinishedAt:  time.Now(),
 			})

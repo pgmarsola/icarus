@@ -9,6 +9,7 @@ import (
 
 	"icarus/services/server"
 	"icarus/structure/attacker"
+	"icarus/structure/audit"
 	"icarus/structure/core"
 	"icarus/structure/lab"
 	"icarus/structure/member"
@@ -32,6 +33,11 @@ const (
 )
 
 var chain *core.Blockchain
+
+func init() {
+	// Stamp every audit record with the build that produced it.
+	audit.ToolVersion = appVersion
+}
 
 func main() {
 	a := app.NewWithID("icarus-blockchain-gui")
@@ -483,7 +489,7 @@ func buildAttackLabSection(a fyne.App, w fyne.Window) fyne.CanvasObject {
 					return
 				}
 				appendLog("Documento gerado em: " + reportPath)
-				appendLog("--- Cenário concluído. Relatório cifrado também registrado na chain. ---")
+				appendLog("--- Cenário concluído. Relatório cifrado e registro de auditoria assinado gravados na chain. ---")
 			})
 		}()
 	})

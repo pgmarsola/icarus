@@ -20,8 +20,16 @@ sistemas de terceiros sem autorização é crime em praticamente todas as jurisd
 - Todo tráfego usa o User-Agent `Icarus-Simulator/...`, para que defensores
   reconheçam e filtrem.
 - As técnicas são simulações: nada é criptografado, alterado ou executado no alvo.
-- Cada execução registra alvo e método de autorização no relatório assinado e
-  gravado na chain.
+- **Trilha de auditoria:** cada execução grava na chain, junto ao relatório cifrado, um
+  registro **legível e assinado** com a identidade do atacante: quem executou
+  (usuário@máquina), qual perfil, tipo de alvo, host (sem caminho, query ou
+  credenciais), método de autorização (`local`, `well-known`, `dns-txt`, `none`),
+  técnicas, resultado (`completed` ou `blocked`), versão da ferramenta e o hash do
+  relatório. Execuções **recusadas** pela política também são registradas. O registro
+  nunca contém tokens, senhas nem caminhos de arquivos. Adulterar qualquer campo, ou
+  trocar o relatório associado, invalida a assinatura (`audit.Entries` mostra isso).
+  Como a chain é local, o registro é evidência para o operador e para quem audita a
+  máquina; não é um serviço central.
 
 Essas travas reduzem uso indevido acidental e dificultam o uso casual; não
 substituem a responsabilidade do operador.
