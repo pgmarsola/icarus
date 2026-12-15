@@ -120,7 +120,9 @@ responsabilidade pelo uso legal é de quem executa a ferramenta (veja *Uso respo
 
 ## 🤝 Contribuindo
 
-Este projeto não aceita contribuições no momento.
+Contribuições são bem-vindas, desde que mantenham o Icarus como uma **simulação segura**.
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) (inclui a política do que o projeto faz e nunca fará)
+e o [Código de Conduta](CODE_OF_CONDUCT.md). Para vulnerabilidades, siga o [SECURITY.md](SECURITY.md).
 
 ## 📩 Contato
 

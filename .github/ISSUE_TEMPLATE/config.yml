@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar uma vulnerabilidade (privado)
+    url: https://github.com/pgmarsola/icarus/security/policy
+    about: Não abra issue pública. Siga o SECURITY.md ou use o relato privado de vulnerabilidades.
