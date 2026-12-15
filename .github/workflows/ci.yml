@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Vet e testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      # Só o main.go depende do Fyne (cgo); o restante é testável sem GUI.
+      - name: gofmt
+        run: |
+          out="$(gofmt -l structure services)"
+          if [ -n "$out" ]; then echo "Arquivos fora do padrão gofmt:"; echo "$out"; exit 1; fi
+      - run: go vet ./structure/... ./services/...
+      - run: go test -race -count=1 ./structure/... ./services/...
+
+  gui-build:
+    name: Build da GUI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Dependências do Fyne (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev
+      - run: go build -o /dev/null .
+        if: runner.os != 'Windows'
+      - run: go build -o NUL .
+        if: runner.os == 'Windows'
+        shell: cmd

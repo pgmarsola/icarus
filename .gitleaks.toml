@@ -1,0 +1,15 @@
+title = "Icarus gitleaks config"
+
+[extend]
+useDefault = true
+
+# Credenciais FALSAS usadas como fixtures do laboratório (alvos propositalmente
+# vulneráveis). Não são segredos reais.
+[allowlist]
+description = "Fixtures sintéticas do laboratório"
+paths = [
+  '''structure/lab/mockserver\.go''',
+  '''structure/lab/sandbox\.go''',
+  '''structure/scenario/scenario\.go''',
+  '''.*_test\.go''',
+]

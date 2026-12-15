@@ -27,6 +27,15 @@ go.work.sum
 # env file
 .env
 
+# Local run artifacts: reports and logs can contain target names and findings
+lab_reports/
+run_log.txt
+# Per-operator target list (the generated lab_targets.README.md documents the format)
+lab_targets.json
+.claude/settings.local.json
+
 # Editor/IDE
-# .idea/
-# .vscode/
+.idea/
+.vscode/
+.qodo/
+tmp

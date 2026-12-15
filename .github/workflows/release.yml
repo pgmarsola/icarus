@@ -1,0 +1,83 @@
+name: Release
+
+# Publica binários com checksum, assinatura keyless (cosign/Sigstore) e SBOM.
+# Dispare criando uma tag: git tag v0.1.0 && git push origin v0.1.0
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-amd64
+            ext: ""
+          - os: windows-latest
+            name: windows-amd64
+            ext: ".exe"
+          - os: macos-latest
+            name: darwin-arm64
+            ext: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Dependências do Fyne (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev
+      - name: Build reproduzível
+        shell: bash
+        run: |
+          go build -trimpath -buildvcs=true \
+            -ldflags "-s -w" \
+            -o "icarus-${{ matrix.name }}${{ matrix.ext }}" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: icarus-${{ matrix.name }}
+          path: icarus-${{ matrix.name }}${{ matrix.ext }}
+
+  publish:
+    name: Checksums, assinatura, SBOM e release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # criar a release
+      id-token: write   # assinatura keyless (OIDC) do cosign
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: SHA256SUMS
+        working-directory: dist
+        run: sha256sum icarus-* > SHA256SUMS
+
+      - uses: sigstore/cosign-installer@v3
+      - name: Assinar SHA256SUMS (keyless)
+        working-directory: dist
+        run: cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: dist/icarus.spdx.json
+          upload-artifact: false
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

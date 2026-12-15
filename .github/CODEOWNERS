@@ -1,0 +1,16 @@
+# Mudanças nestes caminhos exigem revisão do dono (ative "Require review from
+# Code Owners" na branch protection).
+
+*                                   @pgmarsola
+
+# Salvaguardas de uso autorizado e política de segurança
+/structure/guard/                   @pgmarsola
+/structure/lab/                     @pgmarsola
+/structure/scenario/                @pgmarsola
+/SECURITY.md                        @pgmarsola
+/LICENSE                            @pgmarsola
+
+# Supply chain: pipelines e dependências
+/.github/                           @pgmarsola
+/go.mod                             @pgmarsola
+/go.sum                             @pgmarsola
