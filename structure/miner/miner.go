@@ -1,8 +1,9 @@
 package miner
 
 import (
+	"crypto/rand"
 	"fmt"
-	"math/rand"
+	"math/big"
 	"runtime"
 
 	blockchain "icarus/structure/core"
@@ -58,8 +59,12 @@ func randomMiner() (*Miner, error) {
 		return nil, fmt.Errorf("miner: no registered validators to mine with")
 	}
 
-	n := rand.Int() % len(addresses)
-	address := addresses[n]
+	// crypto/rand: validator selection must not be predictable.
+	n, err := rand.Int(rand.Reader, big.NewInt(int64(len(addresses))))
+	if err != nil {
+		return nil, fmt.Errorf("miner: failed to pick a validator: %w", err)
+	}
+	address := addresses[n.Int64()]
 	wallet := validators.GetValidator(address)
 
 	return &Miner{address: address, wallet: wallet}, nil

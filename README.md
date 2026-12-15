@@ -8,10 +8,10 @@ Este é um projeto de blockchain local desenvolvimento em Go baseado em Ethereum
 
 Antes de começar, certifique-se que possui todos os requisitos necessários para executar o projeto
 
-- `< Go / v1.27.0 >`
+- `< Go / v1.27.5 >`
 
 > [!NOTE]
-> O `go.mod` já declara a versão exigida do toolchain (`go 1.27.0`). Se você tiver uma versão mais antiga do Go instalada, o próprio comando `go` baixa automaticamente o toolchain correto na primeira execução (não é necessário reinstalar o Go manualmente).
+> O `go.mod` já declara a versão exigida do toolchain (`go 1.27.5`). Se você tiver uma versão mais antiga do Go instalada, o próprio comando `go` baixa automaticamente o toolchain correto na primeira execução (não é necessário reinstalar o Go manualmente).
 
 ## 🚀 Executando
 
@@ -43,6 +43,13 @@ O Icarus simula ataques para que você teste **seus próprios** sistemas. Use ap
 em ativos seus ou com autorização formal por escrito. Alvos fora de rede local/privada
 só funcionam se você provar controle do host (veja `lab_targets.README.md`). Detalhes e
 como reportar vulnerabilidades em [SECURITY.md](SECURITY.md).
+
+## 📄 Licença
+
+Distribuído sob a licença [Apache 2.0](LICENSE) (veja também o [NOTICE](NOTICE)). Ela
+permite uso, modificação e redistribuição, inclusive comercial, e inclui concessão
+expressa de patentes. A licença não autoriza testar sistemas de terceiros: a
+responsabilidade pelo uso legal é de quem executa a ferramenta (veja *Uso responsável*).
 
 ## 🤝 Contribuindo
 

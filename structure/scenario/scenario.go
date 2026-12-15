@@ -277,33 +277,13 @@ type credentialPair struct {
 }
 
 func findCredentialPairs(root string) ([]credentialPair, error) {
-	if root == "" {
-		return nil, fmt.Errorf("diretório do sandbox não informado")
-	}
-
 	var pairs []credentialPair
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			return nil
-		}
-		content, err := os.ReadFile(path)
-		if err != nil {
-			return nil
-		}
-		matches := credentialLinePattern.FindAllStringSubmatch(string(content), -1)
-		if len(matches) == 0 {
-			return nil
-		}
-		rel, _ := filepath.Rel(root, path)
-		for _, m := range matches {
+	err := readFilesUnder(root, func(rel string, content []byte) bool {
+		for _, m := range credentialLinePattern.FindAllStringSubmatch(string(content), -1) {
 			pairs = append(pairs, credentialPair{user: m[1], pass: m[2], file: rel})
 		}
-		return nil
+		return false
 	})
-
 	return pairs, err
 }
 
@@ -361,33 +341,15 @@ var elevatedMarkers = []string{"runs_as: root", "runs_as: system"}
 var writableMarkers = []string{"writable_by: any-user", "writable_by: any", "permissions: world-writable"}
 
 func findElevatedWritableTask(root string) (path string, detail string, err error) {
-	if root == "" {
-		return "", "", fmt.Errorf("diretório do sandbox não informado")
-	}
-
-	err = filepath.WalkDir(root, func(p string, d fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-		if d.IsDir() || path != "" {
-			return nil
-		}
-		content, readErr := os.ReadFile(p)
-		if readErr != nil {
-			return nil
-		}
+	err = readFilesUnder(root, func(rel string, content []byte) bool {
 		lower := strings.ToLower(string(content))
-
-		elevated := containsAny(lower, elevatedMarkers)
-		writable := containsAny(lower, writableMarkers)
-		if elevated && writable {
-			rel, _ := filepath.Rel(root, p)
+		if containsAny(lower, elevatedMarkers) && containsAny(lower, writableMarkers) {
 			path = rel
 			detail = "executa com privilégio elevado e é modificável por qualquer usuário"
+			return true
 		}
-		return nil
+		return false
 	})
-
 	return path, detail, err
 }
 
@@ -421,34 +383,53 @@ func runPrivilegeEscalationCheck(target Target) StepResult {
 	})
 }
 
-func scanForMarkers(root string, markers []string) ([]string, error) {
+// readFilesUnder walks root and calls fn(rel, content) for every readable
+// file, stopping early when fn returns true. All reads go through os.Root, so
+// nothing outside root is ever opened: symlinks (or ".." tricks) pointing out
+// of the target folder are refused instead of followed, and the check cannot
+// be raced between the walk and the read.
+func readFilesUnder(root string, fn func(rel string, content []byte) (stop bool)) error {
 	if root == "" {
-		return nil, fmt.Errorf("diretório do sandbox não informado")
+		return fmt.Errorf("diretório do sandbox não informado")
 	}
 
-	var hits []string
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	r, err := os.OpenRoot(root)
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+
+	fsys := r.FS()
+	return fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() {
 			return nil
 		}
-		content, err := os.ReadFile(path)
+		content, err := fs.ReadFile(fsys, p)
 		if err != nil {
-			return nil
+			return nil // unreadable or escaping symlink: skip
 		}
+		if fn(filepath.FromSlash(p), content) {
+			return fs.SkipAll
+		}
+		return nil
+	})
+}
+
+func scanForMarkers(root string, markers []string) ([]string, error) {
+	var hits []string
+	err := readFilesUnder(root, func(rel string, content []byte) bool {
 		lower := strings.ToLower(string(content))
 		for _, marker := range markers {
 			if strings.Contains(lower, strings.ToLower(marker)) {
-				rel, _ := filepath.Rel(root, path)
 				hits = append(hits, rel)
 				break
 			}
 		}
-		return nil
+		return false
 	})
-
 	return hits, err
 }
 

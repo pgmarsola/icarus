@@ -43,7 +43,7 @@ jobs:
           go-version-file: go.mod
       - name: Dependências do Fyne (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev
+        run: sudo apt-get update && sudo apt-get install -y gcc libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
       - run: go build -o /dev/null .
         if: runner.os != 'Windows'
       - run: go build -o NUL .

@@ -56,6 +56,8 @@ func (t Target) preflight() error {
 
 func (t Target) do(req *http.Request) (*http.Response, error) {
 	req.Header.Set("User-Agent", guard.UserAgent)
+	// #nosec G704 -- not an open SSRF: every caller runs t.allow() first,
+	// which only lets local hosts or hosts the operator proved they control.
 	return client.Do(req)
 }
 

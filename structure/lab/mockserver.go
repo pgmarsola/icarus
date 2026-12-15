@@ -131,6 +131,9 @@ func (m *MockLoginServer) handleFiles(w http.ResponseWriter, r *http.Request) {
 
 	path := filepath.Join(m.PublicDir, name)
 
+	// #nosec G703 -- INTENTIONAL: this loopback-only fixture reproduces a
+	// real path-traversal bug on purpose so the T1190 simulation has
+	// something to find. It must never be copied into a real handler.
 	data, err := os.ReadFile(path)
 	if err != nil {
 		http.Error(w, "not found", http.StatusNotFound)
