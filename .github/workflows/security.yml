@@ -36,7 +36,7 @@ jobs:
       - run: go install github.com/securego/gosec/v2/cmd/gosec@latest
       - name: Rodar gosec
         run: gosec -no-fail -fmt sarif -out gosec.sarif ./structure/... ./services/...
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: gosec.sarif
       - name: Falhar em achados de severidade alta
